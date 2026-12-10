@@ -100,13 +100,13 @@ document.getElementById('hint').textContent='Данные отправлены T
 }catch(error){
 sending=false;
 document.getElementById('hint').textContent='Ошибка отправки. Попробуй ещё раз.';
-alert('Не удалось отправить заявку. Попробуй ещё раз.');
+alert('Не удалось отправить заявку.');
 }
 }
 
 if(window.Telegram && window.Telegram.WebApp){
-Telegram.WebApp.ready();
-Telegram.WebApp.expand();
+window.Telegram.WebApp.ready();
+window.Telegram.WebApp.expand();
 }
 
 render();
