@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -30,8 +31,9 @@ body{margin:0;background:#100d1d;color:#fff;font:16px Arial,sans-serif}
 <div class="chips" id="cats"></div>
 <section class="grid" id="products"></section>
 <input class="note" id="note" maxlength="250" placeholder="Комментарий к заказу (необязательно)">
-<div class="hint" id="hint">Оформление заказа через Telegram.</div>
+<div class="hint" id="hint">Выбери товар и нажми «Заказать».</div>
 </main>
+
 <script>
 const categories=[
 {id:'telegram',title:'⭐ Telegram Stars',items:[['50 Stars','15 000 сум'],['100 Stars','30 000 сум'],['200 Stars','60 000 сум'],['350 Stars','85 000 сум'],['500 Stars','140 000 сум'],['750 Stars','185 000 сум'],['1 000 Stars','250 000 сум']]},
@@ -47,25 +49,37 @@ let sending=false;
 
 function render(){
 const c=categories.find(x=>x.id===current);
+
 document.getElementById('cats').innerHTML=categories.map(x=>
 `<button class="chip ${x.id===current?'active':''}" data-cat="${x.id}">${x.title}</button>`
 ).join('');
 
-document.querySelectorAll('[data-cat]').forEach(b=>
-b.addEventListener('click',()=>{current=b.dataset.cat;render()}));
+document.querySelectorAll('[data-cat]').forEach(b=>{
+b.addEventListener('click',()=>{
+current=b.dataset.cat;
+render();
+});
+});
 
 document.getElementById('products').innerHTML=c.items.map(([name,price])=>
-`<article class="item"><h3>${name}</h3><div class="price">${price}</div><button class="buy" data-product="${encodeURIComponent(name)}">Заказать</button></article>`
+`<article class="item">
+<h3>${name}</h3>
+<div class="price">${price}</div>
+<button class="buy" data-product="${encodeURIComponent(name)}">Заказать</button>
+</article>`
 ).join('');
 
-document.querySelectorAll('[data-product]').forEach(b=>
-b.addEventListener('click',()=>order(decodeURIComponent(b.dataset.product))));
+document.querySelectorAll('[data-product]').forEach(b=>{
+b.addEventListener('click',()=>{
+order(decodeURIComponent(b.dataset.product));
+});
+});
 }
 
 function order(name){
 if(sending)return;
 
-const tg=window.Telegram?.WebApp;
+const tg=window.Telegram && window.Telegram.WebApp;
 
 if(!tg || !tg.initData){
 alert('Открой магазин через кнопку «Открыть Mini App» в Telegram-боте ZONYX.');
@@ -82,16 +96,19 @@ category:current,
 name:name,
 note:document.getElementById('note').value.trim()
 }));
-document.getElementById('hint').textContent='Заявка отправлена боту. Проверь сообщения Telegram.';
-}else{
+document.getElementById('hint').textContent='Данные отправлены Telegram. Проверь сообщения бота.';
+}catch(error){
 sending=false;
-document.getElementById('hint').textContent='Не удалось отправить заявку. Попробуй ещё раз.';
+document.getElementById('hint').textContent='Ошибка отправки. Попробуй ещё раз.';
+alert('Не удалось отправить заявку. Попробуй ещё раз.');
 }
 }
-if(window.Telegram?.WebApp){
+
+if(window.Telegram && window.Telegram.WebApp){
 Telegram.WebApp.ready();
 Telegram.WebApp.expand();
 }
+
 render();
 </script>
 </body>
